@@ -50,6 +50,20 @@ catalog:
           timeout: { minutes: 3 }
 
 kubernetes:
+  # Só o que o ClusterRole gow-garage-backstage-leitura libera (sem configmaps/secrets)
+  objectTypes:
+    - pods
+    - services
+    - deployments
+    - replicasets
+    - statefulsets
+    - daemonsets
+    - ingresses
+    - jobs
+    - cronjobs
+    - horizontalpodautoscalers
+    - limitranges
+    - resourcequotas
   serviceLocatorMethod:
     type: multiTenant
   clusterLocatorMethods:
