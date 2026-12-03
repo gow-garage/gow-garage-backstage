@@ -1,0 +1,62 @@
+# =============================================================================
+# ⚠️  PLATAFORMA — NÃO ALTERAR ESTE ARQUIVO.
+# Módulo ${{ values.modulo }}:  https://${{ values.publicHost }}/${{ values.modulo }}/
+#                    http://${{ values.garageHost }}/${{ values.modulo }}/   (rede do escritório)
+#
+# Navegador -> (Cloudflare -> túnel) -> Traefik -> este Ingress
+#           -> Service "gow-garage-${{ values.modulo }}-api" porta 80 -> pods porta 8080
+#
+# O Traefik REMOVE o prefixo "/${{ values.modulo }}" antes de entregar para a aplicação:
+#   https://${{ values.publicHost }}/${{ values.modulo }}/api/exemplo  ->  a app recebe  /api/exemplo
+# (e manda o prefixo no header X-Forwarded-Prefix — a Plataforma/ usa no Swagger)
+# =============================================================================
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: remove-prefixo
+spec:
+  stripPrefix:
+    prefixes:
+      - /${{ values.modulo }}
+---
+# /${{ values.modulo }} (sem barra) -> /${{ values.modulo }}/  (senão o front não acha os arquivos)
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: barra-final
+spec:
+  redirectRegex:
+    regex: ^(https?)://([^/]+)/${{ values.modulo }}$
+    replacement: ${1}://${2}/${{ values.modulo }}/
+    permanent: true
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gow-garage-${{ values.modulo }}-api
+  annotations:
+    # <namespace>-<nome>@kubernetescrd  (namespace = ${{ values.modulo }})
+    traefik.ingress.kubernetes.io/router.middlewares: ${{ values.modulo }}-barra-final@kubernetescrd,${{ values.modulo }}-remove-prefixo@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: ${{ values.publicHost }}
+      http:
+        paths:
+          - path: /${{ values.modulo }}
+            pathType: Prefix
+            backend:
+              service:
+                name: gow-garage-${{ values.modulo }}-api
+                port:
+                  number: 80
+    - host: ${{ values.garageHost }}
+      http:
+        paths:
+          - path: /${{ values.modulo }}
+            pathType: Prefix
+            backend:
+              service:
+                name: gow-garage-${{ values.modulo }}-api
+                port:
+                  number: 80

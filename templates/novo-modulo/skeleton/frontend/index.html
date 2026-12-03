@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gow Garage — ${{ values.modulo }}</title>
+  </head>
+  <body>
+    <!-- O shell (cabeçalho, menu, usuário, sair) vem da lib gow-garage-ui.
+         Coloquem as telas do módulo DENTRO dele. -->
+    <gow-garage-shell modulo="${{ values.modulo }}">
+      <h1 class="gg-titulo">Módulo ${{ values.modulo }}</h1>
+      <p class="gg-subtitulo">Página de exemplo — troquem pelas telas do GOW-GARAGE.md.</p>
+
+      <div class="gg-grid">
+        <div class="gg-card">
+          <h3 class="gg-card-titulo">Usuário logado</h3>
+          <p id="usuario" class="gg-texto-suave">...</p>
+        </div>
+        <div class="gg-card">
+          <h3 class="gg-card-titulo">Tabelas do banco (GET api/exemplo)</h3>
+          <div id="tabelas" class="gg-carregando">carregando...</div>
+        </div>
+      </div>
+
+      <div id="erro"></div>
+    </gow-garage-shell>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

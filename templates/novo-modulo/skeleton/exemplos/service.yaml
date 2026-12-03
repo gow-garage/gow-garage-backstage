@@ -1,0 +1,18 @@
+# =============================================================================
+# GABARITO — Service "gow-garage-${{ values.modulo }}-api": o Ingress (k8s/ingress.yaml) e os outros módulos
+# (http://gow-garage-${{ values.modulo }}-api.${{ values.modulo }}.svc) chegam nos pods por aqui.
+# =============================================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: api                    # nome fixo do contrato
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/part-of: gow-garage
+spec:
+  selector:
+    app.kubernetes.io/name: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http         # porta nomeada do container (8080)

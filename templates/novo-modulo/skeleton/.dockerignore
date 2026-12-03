@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/.env*.local
+.git
+.github
+k8s
+exemplos
+dados
+dev-keys
+scripts
+docker-compose.yml
+*.md

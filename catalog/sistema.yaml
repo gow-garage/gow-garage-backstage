@@ -1,0 +1,30 @@
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: oficina
+  title: Oficina mecânica
+  description: Gestão de oficina mecânica — produto do hands-on do Gow Academy.
+spec:
+  owner: group:plataforma
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: gow-garage
+  title: Gow Garage
+  description: Sistema da oficina em microserviços — portal + 4 módulos, cada um com seu banco, entregues por GitOps (GitHub Actions → GHCR → Argo CD).
+  annotations:
+    backstage.io/techdocs-ref: dir:.
+  links:
+    - url: https://garage.gowsolucoes.dev/
+      title: Gow Garage (público)
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-geral
+      title: Grafana — visão geral
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications
+      title: Argo CD
+      icon: cloud
+spec:
+  owner: group:plataforma
+  domain: oficina

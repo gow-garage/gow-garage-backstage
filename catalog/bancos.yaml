@@ -1,0 +1,83 @@
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-portal-db
+  title: Banco Portal
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-portal-db, banco app). Conexão no Secret gow-garage-portal-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: portal
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-portal-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-pecas-db
+  title: Banco Peças
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-pecas-db, banco app). Conexão no Secret gow-garage-pecas-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: pecas
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-pecas-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-servicos-db
+  title: Banco Serviços
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-servicos-db, banco app). Conexão no Secret gow-garage-servicos-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: servicos
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-servicos-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-orcamentos-db
+  title: Banco Orçamentos e OS
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-orcamentos-db, banco app). Conexão no Secret gow-garage-orcamentos-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: orcamentos
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-orcamentos-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-financeiro-db
+  title: Banco Financeiro
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-financeiro-db, banco app). Conexão no Secret gow-garage-financeiro-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: financeiro
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-financeiro-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: gow-garage-backstage-db
+  title: Banco Backstage
+  description: PostgreSQL do módulo (CloudNativePG, Cluster gow-garage-backstage-db, banco app). Conexão no Secret gow-garage-backstage-db-app.
+  annotations:
+    backstage.io/kubernetes-namespace: backstage
+    backstage.io/kubernetes-label-selector: cnpg.io/cluster=gow-garage-backstage-db
+spec:
+  type: database
+  owner: group:plataforma
+  system: gow-garage

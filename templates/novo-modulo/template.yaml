@@ -1,0 +1,97 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: gow-garage-novo-modulo
+  title: Criar novo módulo Gow Garage
+  description: >-
+    Cria o repositório gow-garage-<modulo> na org gow-garage a partir do template dos grupos
+    (API .NET com login JWT, logs e métricas no padrão, front com a lib de UI, workflow de
+    release e manifestos para o Argo CD) e registra o módulo no catálogo.
+  tags: [gow-garage, dotnet, gitops]
+spec:
+  owner: group:plataforma
+  type: service
+
+  parameters:
+    - title: Módulo
+      required: [modulo, nome, owner, grupo]
+      properties:
+        modulo:
+          title: Identificador do módulo
+          type: string
+          description: Vira namespace, caminho público (/<modulo>/) e repo gow-garage-<modulo>. Minúsculas, sem acento.
+          pattern: '^[a-z][a-z0-9]{2,19}$'
+          ui:autofocus: true
+          ui:help: 'Ex.: estoque, agenda, clientes'
+        nome:
+          title: Nome do módulo
+          type: string
+          description: Nome que aparece na tela e na documentação.
+          ui:help: 'Ex.: Agenda de mecânicos'
+        owner:
+          title: Grupo dono
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: Group
+        grupo:
+          title: Nome do grupo (texto)
+          type: string
+          description: Usado nos textos da documentação e para o usuário do portal (sem espaço).
+          default: grupo 5
+          pattern: '^grupo [0-9]+$'
+
+  steps:
+    - id: fetch
+      name: Gerar o código a partir do template dos grupos
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          modulo: ${{ parameters.modulo }}
+          nome: ${{ parameters.nome }}
+          grupo: ${{ parameters.grupo }}
+          owner: ${{ parameters.owner }}
+          usuarioPortal: ${{ parameters.grupo | replace(" ", "") }}
+          repo: gow-garage-${{ parameters.modulo }}
+          imagem: ghcr.io/gow-garage/gow-garage-${{ parameters.modulo }}
+          githubOwner: gow-garage
+          publicHost: garage.gowsolucoes.dev
+          garageHost: garage.172.17.1.45.nip.io
+          argocdHost: argocd.172.17.1.45.nip.io
+          grafanaHost: grafana.172.17.1.45.nip.io
+
+    - id: publish
+      name: Criar o repositório no GitHub
+      action: publish:github
+      input:
+        repoUrl: github.com?owner=gow-garage&repo=gow-garage-${{ parameters.modulo }}
+        description: Gow Garage — ${{ parameters.nome }} (${{ parameters.grupo }}) · Gow Academy
+        repoVisibility: public
+        defaultBranch: main
+        gitCommitMessage: 'Gow Garage: estrutura inicial do módulo ${{ parameters.modulo }}'
+        gitAuthorName: Backstage Gow Garage
+        gitAuthorEmail: backstage@gow-garage.invalid
+
+    - id: register
+      name: Registrar no catálogo
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps['publish'].output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  output:
+    links:
+      - title: Repositório
+        url: ${{ steps['publish'].output.remoteUrl }}
+      - title: Abrir no catálogo
+        icon: catalog
+        entityRef: ${{ steps['register'].output.entityRef }}
+    text:
+      - title: Próximo passo (plataforma)
+        content: |
+          O repositório foi criado, mas o **Argo CD só sobe o módulo depois que a plataforma
+          criar o namespace, o banco e o projeto** dele. Peça para a plataforma incluir
+          `${{ parameters.modulo }}` em `2-plataforma/modulos.conf` e rodar `./criar-modulos.sh`.
+          O ApplicationSet encontra o repo em até 15 minutos.

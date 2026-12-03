@@ -1,0 +1,99 @@
+# =============================================================================
+# Backstage do Gow Garage — configuração base (vale para local e cluster).
+# Produção (cluster): app-config.production.yaml sobrescreve URLs, banco e catálogo.
+# Segredos SEMPRE por variável de ambiente (nunca neste arquivo).
+# =============================================================================
+app:
+  title: Gow Garage — Plataforma
+  baseUrl: http://localhost:3000
+  packages: all
+
+  extensions:
+    # Catálogo como página inicial
+    - page:catalog:
+        config:
+          path: /
+
+organization:
+  name: Gow Garage
+
+backend:
+  baseUrl: http://localhost:7007
+  listen:
+    port: 7007
+  csp:
+    connect-src: ["'self'", 'http:', 'https:']
+  cors:
+    origin: http://localhost:3000
+    methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
+    credentials: true
+  # Local: SQLite em memória. Cluster: Postgres (app-config.production.yaml)
+  database:
+    client: better-sqlite3
+    connection: ':memory:'
+
+integrations:
+  github:
+    - host: github.com
+      # Token do GitHub (org gow-garage). Sem ele: leitura anônima e o template não publica.
+      token: ${GITHUB_TOKEN}
+
+# Plugin do Argo CD (Roadie): o navegador chama /api/proxy/argocd/api e o backend
+# repassa para o argocd-server com o token de uma conta SOMENTE LEITURA do Argo.
+proxy:
+  endpoints:
+    '/argocd/api':
+      target: http://argocd-server.argocd.svc/api/v1/
+      changeOrigin: true
+      secure: false
+      headers:
+        Cookie: argocd.token=${ARGOCD_TOKEN}
+      allowedMethods: [GET]
+
+techdocs:
+  builder: local
+  generator:
+    runIn: local          # mkdocs-techdocs-core instalado na imagem
+  publisher:
+    type: local
+
+auth:
+  providers:
+    # MVP: login de convidado (só rede interna). Ver README "Autenticação".
+    guest:
+      dangerouslyAllowOutsideDevelopment: true
+
+scaffolder:
+  defaultAuthor:
+    name: Backstage Gow Garage
+    email: backstage@gow-garage.invalid
+  defaultCommitMessage: 'Gow Garage: criado pelo Backstage'
+
+catalog:
+  import:
+    entityFilename: catalog-info.yaml
+    pullRequestBranchName: backstage-integration
+  rules:
+    - allow: [Component, System, Domain, API, Resource, Location, Group, User]
+  locations:
+    # Caminhos relativos ao processo do backend (local: packages/backend)
+    - type: file
+      target: ../../catalog/all.yaml
+    - type: file
+      target: ../../templates/novo-modulo/template.yaml
+      rules:
+        - allow: [Template]
+
+kubernetes:
+  serviceLocatorMethod:
+    type: multiTenant
+  clusterLocatorMethods:
+    - type: config
+      clusters: []          # cluster: app-config.production.yaml (in-cluster)
+
+permission:
+  enabled: true
+
+mcpActions:
+  name: gow-garage-backstage
+  description: Catálogo e templates do Gow Garage

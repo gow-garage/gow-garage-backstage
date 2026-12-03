@@ -1,0 +1,12 @@
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: gow-garage
+  description: Catálogo inicial do Gow Garage (gerado por scripts/gerar-catalogo.py)
+spec:
+  targets:
+    - ./sistema.yaml
+    - ./grupos.yaml
+    - ./componentes.yaml
+    - ./apis.yaml
+    - ./bancos.yaml

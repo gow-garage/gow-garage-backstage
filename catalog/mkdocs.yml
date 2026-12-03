@@ -1,0 +1,9 @@
+site_name: Gow Garage
+docs_dir: docs
+nav:
+  - Início: index.md
+  - Módulos: modulos.md
+  - Integração: integracao.md
+  - Contrato da plataforma: contrato.md
+plugins:
+  - techdocs-core

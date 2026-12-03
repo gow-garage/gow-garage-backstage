@@ -1,0 +1,17 @@
+{
+  "name": "${{ values.repo }}-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gow-garage-ui": "github:${{ values.githubOwner }}/gow-garage-ui#v1.0.1"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

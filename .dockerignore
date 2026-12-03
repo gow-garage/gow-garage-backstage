@@ -1,0 +1,11 @@
+.git
+.github
+node_modules
+packages/*/node_modules
+packages/*/dist
+dist-types
+.yarn/cache
+.yarn/install-state.gz
+*.local.yaml
+k8s
+README.md

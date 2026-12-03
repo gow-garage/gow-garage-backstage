@@ -1,0 +1,25 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.repo }}
+  title: ${{ values.nome }}
+  description: Módulo ${{ values.nome }} do Gow Garage (${{ values.grupo }})
+  annotations:
+    github.com/project-slug: ${{ values.githubOwner }}/${{ values.repo }}
+    backstage.io/kubernetes-namespace: ${{ values.modulo }}
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: ${{ values.modulo }}
+  links:
+    - url: https://${{ values.publicHost }}/${{ values.modulo }}/
+      title: Módulo publicado
+    - url: http://${{ values.grafanaHost }}/d/gow-garage-modulo?var-namespace=${{ values.modulo }}
+      title: Dashboard no Grafana
+    - url: http://${{ values.argocdHost }}/applications/argocd/${{ values.modulo }}
+      title: Application no Argo CD
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  system: gow-garage
+  dependsOn:
+    - resource:gow-garage-${{ values.modulo }}-db

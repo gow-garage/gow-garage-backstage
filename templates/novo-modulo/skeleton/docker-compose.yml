@@ -1,0 +1,59 @@
+# =============================================================================
+# Desenvolvimento local do módulo ${{ values.modulo }} — NÃO precisa de .NET nem Postgres
+# instalados, só Docker (ou Podman: podman compose up).
+#
+#   docker compose up            # Postgres com dados/dump.sql + API em :8080
+#   ./scripts/gerar-token-dev.sh # token de DEV
+#   cd frontend && npm install && npm run dev   # front em :5173 (proxy /api -> :8080)
+#
+# A API roda com "dotnet watch": salvou um .cs, ela recompila sozinha.
+# Banco zerado de novo:  docker compose down -v && docker compose up
+# =============================================================================
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: app          # mesmos nomes do banco do cluster (CNPG): banco app, dono app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app    # só local
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./dados/dump.sql:/docker-entrypoint-initdb.d/01-dump.sql:ro,z
+      - db-dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app"]
+      interval: 3s
+      retries: 20
+
+  api:
+    image: mcr.microsoft.com/dotnet/sdk:10.0
+    working_dir: /repo/src/Api
+    command: ["dotnet", "watch", "run", "--no-launch-profile", "--non-interactive"]
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_HTTP_PORTS: "8080"
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+      Modulo: ${{ values.modulo }}
+      Jwt__PublicKeyFile: /repo/dev-keys/dev-public.pem
+      ConnectionStrings__Default: Host=db;Port=5432;Database=app;Username=app;Password=app
+      # No cluster estas URLs vêm do ConfigMap "plataforma" (http://gow-garage-<modulo>-api.<modulo>.svc).
+      # Local só existe este módulo; os outros respondem "indisponível" (é o esperado).
+      Servicos__${{ values.modulo }}: http://localhost:8080
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./src:/repo/src:z
+      - ./dev-keys:/repo/dev-keys:ro,z
+      - nuget:/root/.nuget/packages
+      - api-bin:/repo/src/Api/bin
+      - api-obj:/repo/src/Api/obj
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-dados:
+  nuget:
+  api-bin:
+  api-obj:

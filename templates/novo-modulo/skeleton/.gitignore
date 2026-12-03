@@ -1,0 +1,10 @@
+node_modules/
+dist/
+bin/
+obj/
+*.user
+.vs/
+.vscode/
+.idea/
+# token de dev gerado por scripts/gerar-token-dev.sh
+*.local

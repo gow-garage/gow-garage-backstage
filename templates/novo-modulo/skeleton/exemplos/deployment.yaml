@@ -1,0 +1,88 @@
+# =============================================================================
+# GABARITO — consultem se travarem. O desafio é escrever os manifestos.
+# Para usar: copiar para k8s/ e descomentar em k8s/kustomization.yaml.
+# =============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Produto + módulo no nome -> pods "gow-garage-${{ values.modulo }}-api-<hash>" (nunca genérico).
+  # Service e Ingress usam o mesmo nome (endereço interno http://gow-garage-${{ values.modulo }}-api.${{ values.modulo }}.svc).
+  name: gow-garage-${{ values.modulo }}-api
+  labels:
+    app.kubernetes.io/name: api
+    app.kubernetes.io/part-of: gow-garage
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: api              # o Service procura por esta label
+        app.kubernetes.io/part-of: gow-garage    # o Prometheus coleta /metrics por esta label
+    spec:
+      # Espalha as réplicas entre os nós (demo: derrubar um worker)
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: api
+      # Sai de um nó que caiu em 30 s (padrão do Kubernetes: 5 min)
+      tolerations:
+        - key: node.kubernetes.io/not-ready
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        - key: node.kubernetes.io/unreachable
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: api
+          image: app                 # o kustomize troca pela imagem do GHCR (k8s/kustomization.yaml)
+          ports:
+            - name: http             # nome usado pelo PodMonitor (métricas)
+              containerPort: 8080
+          # Jwt__*, Servicos__*, Modulo -> ConfigMap da plataforma
+          envFrom:
+            - configMapRef:
+                name: plataforma
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: Production
+            # Banco: Secret "gow-garage-${{ values.modulo }}-db-app" criado pela plataforma (CloudNativePG)
+            - name: DB_HOST
+              valueFrom: { secretKeyRef: { name: gow-garage-${{ values.modulo }}-db-app, key: host } }
+            - name: DB_PORT
+              valueFrom: { secretKeyRef: { name: gow-garage-${{ values.modulo }}-db-app, key: port } }
+            - name: DB_NAME
+              valueFrom: { secretKeyRef: { name: gow-garage-${{ values.modulo }}-db-app, key: dbname } }
+            - name: DB_USER
+              valueFrom: { secretKeyRef: { name: gow-garage-${{ values.modulo }}-db-app, key: user } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: gow-garage-${{ values.modulo }}-db-app, key: password } }
+            # $(VAR) referencia variáveis definidas ACIMA no mesmo container
+            - name: ConnectionStrings__Default
+              value: "Host=$(DB_HOST);Port=$(DB_PORT);Database=$(DB_NAME);Username=$(DB_USER);Password=$(DB_PASSWORD)"
+          readinessProbe:            # só recebe tráfego quando responder
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+          livenessProbe:             # reinicia se travar
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi

@@ -1,0 +1,19 @@
+# Backstage do Gow Garage — o Argo CD (ApplicationSet) aplica isto no namespace "backstage".
+# Pré-requisitos da PLATAFORMA (não versionados aqui): namespace/AppProject/banco
+# gow-garage-backstage-db (criar-modulos.sh) e RBAC cluster-scoped
+# (2-plataforma/manifests/backstage-rbac.yaml). Ver README.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: backstage
+
+resources:
+  - serviceaccount.yaml
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml
+
+# No Deployment a imagem é "app"; o GitHub Actions troca o newTag a cada build.
+images:
+  - name: app
+    newName: ghcr.io/gow-garage/gow-garage-backstage
+    newTag: latest

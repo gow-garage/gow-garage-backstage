@@ -1,0 +1,31 @@
+# Backstage SÓ pela rede interna (como Argo CD e Grafana): fora do túnel da Cloudflare.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: somente-rede-interna
+spec:
+  ipAllowList:
+    sourceRange:
+      - 172.17.1.0/24     # Wi-Fi do escritório (LAN_CIDR)
+      - 10.42.0.0/24      # rede do cabo (notebook do Lucas)
+      - 127.0.0.1/32
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gow-garage-backstage
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: backstage-somente-rede-interna@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: backstage.172.17.1.45.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gow-garage-backstage
+                port:
+                  number: 80

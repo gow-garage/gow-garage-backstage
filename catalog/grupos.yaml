@@ -1,0 +1,60 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: gow-academy
+  title: Gow Academy
+  description: Participantes do hands-on.
+spec:
+  type: organization
+  children: [plataforma, grupo-1, grupo-2, grupo-3, grupo-4]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: plataforma
+  title: Plataforma
+  description: Cluster, GitOps, observabilidade, portal e bancos (Lucas, Thiago e Lipe).
+spec:
+  type: team
+  parent: gow-academy
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: grupo-1
+  title: Grupo 1 — Peças
+spec:
+  type: team
+  parent: gow-academy
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: grupo-2
+  title: Grupo 2 — Serviços
+spec:
+  type: team
+  parent: gow-academy
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: grupo-3
+  title: Grupo 3 — Orçamentos e OS
+spec:
+  type: team
+  parent: gow-academy
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: grupo-4
+  title: Grupo 4 — Financeiro
+spec:
+  type: team
+  parent: gow-academy
+  children: []

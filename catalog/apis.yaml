@@ -1,0 +1,164 @@
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: gow-garage-portal-api
+  title: API Portal (login e JWT)
+  description: POST /api/auth/login (emite o JWT), GET /api/auth/me, /.well-known/jwks.json. Documento OpenAPI real em /openapi/v1.json do módulo (Swagger em /swagger).
+  links:
+    - url: https://garage.gowsolucoes.dev/swagger
+      title: Swagger
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:plataforma
+  system: gow-garage
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: API Portal (login e JWT) (Gow Garage)
+      version: "1.0"
+      description: |
+        Placeholder. O documento completo é gerado pelo próprio módulo em
+        http://garage.172.17.1.45.nip.io/openapi/v1.json — todos os endpoints exigem o JWT do portal
+        (Authorization: Bearer), exceto /healthz, /metrics e /swagger.
+        Endereço interno: http://gow-garage-portal-api.portal.svc
+    servers:
+      - url: https://garage.gowsolucoes.dev
+    paths:
+      /healthz:
+        get:
+          summary: Saúde do módulo (anônimo)
+          responses:
+            "200": {description: ok}
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: gow-garage-pecas-api
+  title: API Peças
+  description: API REST do módulo Peças. Documento OpenAPI real em /openapi/v1.json do módulo (Swagger em /swagger).
+  links:
+    - url: https://garage.gowsolucoes.dev/pecas/swagger
+      title: Swagger
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:grupo-1
+  system: gow-garage
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: API Peças (Gow Garage)
+      version: "1.0"
+      description: |
+        Placeholder. O documento completo é gerado pelo próprio módulo em
+        http://garage.172.17.1.45.nip.io/pecas/openapi/v1.json — todos os endpoints exigem o JWT do portal
+        (Authorization: Bearer), exceto /healthz, /metrics e /swagger.
+        Endereço interno: http://gow-garage-pecas-api.pecas.svc
+    servers:
+      - url: https://garage.gowsolucoes.dev/pecas
+    paths:
+      /healthz:
+        get:
+          summary: Saúde do módulo (anônimo)
+          responses:
+            "200": {description: ok}
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: gow-garage-servicos-api
+  title: API Serviços
+  description: API REST do módulo Serviços. Documento OpenAPI real em /openapi/v1.json do módulo (Swagger em /swagger).
+  links:
+    - url: https://garage.gowsolucoes.dev/servicos/swagger
+      title: Swagger
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:grupo-2
+  system: gow-garage
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: API Serviços (Gow Garage)
+      version: "1.0"
+      description: |
+        Placeholder. O documento completo é gerado pelo próprio módulo em
+        http://garage.172.17.1.45.nip.io/servicos/openapi/v1.json — todos os endpoints exigem o JWT do portal
+        (Authorization: Bearer), exceto /healthz, /metrics e /swagger.
+        Endereço interno: http://gow-garage-servicos-api.servicos.svc
+    servers:
+      - url: https://garage.gowsolucoes.dev/servicos
+    paths:
+      /healthz:
+        get:
+          summary: Saúde do módulo (anônimo)
+          responses:
+            "200": {description: ok}
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: gow-garage-orcamentos-api
+  title: API Orçamentos e OS
+  description: API REST do módulo Orçamentos e OS. Documento OpenAPI real em /openapi/v1.json do módulo (Swagger em /swagger).
+  links:
+    - url: https://garage.gowsolucoes.dev/orcamentos/swagger
+      title: Swagger
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:grupo-3
+  system: gow-garage
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: API Orçamentos e OS (Gow Garage)
+      version: "1.0"
+      description: |
+        Placeholder. O documento completo é gerado pelo próprio módulo em
+        http://garage.172.17.1.45.nip.io/orcamentos/openapi/v1.json — todos os endpoints exigem o JWT do portal
+        (Authorization: Bearer), exceto /healthz, /metrics e /swagger.
+        Endereço interno: http://gow-garage-orcamentos-api.orcamentos.svc
+    servers:
+      - url: https://garage.gowsolucoes.dev/orcamentos
+    paths:
+      /healthz:
+        get:
+          summary: Saúde do módulo (anônimo)
+          responses:
+            "200": {description: ok}
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: gow-garage-financeiro-api
+  title: API Financeiro
+  description: API REST do módulo Financeiro. Documento OpenAPI real em /openapi/v1.json do módulo (Swagger em /swagger).
+  links:
+    - url: https://garage.gowsolucoes.dev/financeiro/swagger
+      title: Swagger
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: group:grupo-4
+  system: gow-garage
+  definition: |
+    openapi: 3.0.3
+    info:
+      title: API Financeiro (Gow Garage)
+      version: "1.0"
+      description: |
+        Placeholder. O documento completo é gerado pelo próprio módulo em
+        http://garage.172.17.1.45.nip.io/financeiro/openapi/v1.json — todos os endpoints exigem o JWT do portal
+        (Authorization: Bearer), exceto /healthz, /metrics e /swagger.
+        Endereço interno: http://gow-garage-financeiro-api.financeiro.svc
+    servers:
+      - url: https://garage.gowsolucoes.dev/financeiro
+    paths:
+      /healthz:
+        get:
+          summary: Saúde do módulo (anônimo)
+          responses:
+            "200": {description: ok}

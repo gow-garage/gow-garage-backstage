@@ -1,0 +1,1 @@
+-- Módulo novo: o banco começa vazio. Crie as tabelas aqui (schema) para o docker compose.

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: gow-garage-backstage
+  labels:
+    app.kubernetes.io/name: backstage
+    app.kubernetes.io/part-of: gow-garage
+spec:
+  selector:
+    app.kubernetes.io/name: backstage
+  ports:
+    - name: web
+      port: 80
+      targetPort: backstage

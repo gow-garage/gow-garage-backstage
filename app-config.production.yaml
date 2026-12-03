@@ -1,0 +1,76 @@
+# =============================================================================
+# Backstage no cluster (namespace backstage). Tudo que é segredo vem de env:
+#   POSTGRES_HOST/PORT/USER/PASSWORD  <- Secret gow-garage-backstage-db-app (CloudNativePG)
+#   GITHUB_TOKEN                      <- Secret gow-garage-backstage (opcional no MVP)
+#   ARGOCD_TOKEN                      <- Secret gow-garage-backstage (opcional)
+# =============================================================================
+app:
+  baseUrl: http://backstage.172.17.1.45.nip.io
+
+backend:
+  baseUrl: http://backstage.172.17.1.45.nip.io
+  listen: ':7007'
+  cors:
+    origin: http://backstage.172.17.1.45.nip.io
+  auth:
+    externalAccess: []
+  database:
+    client: pg
+    # Um banco só (app, do CNPG) com um schema por plugin: o usuário "app" é dono
+    # do banco mas não pode criar bancos.
+    pluginDivisionMode: schema
+    connection:
+      host: ${POSTGRES_HOST}
+      port: ${POSTGRES_PORT}
+      user: ${POSTGRES_USER}
+      password: ${POSTGRES_PASSWORD}
+      database: app
+
+catalog:
+  locations:
+    # Na imagem o backend roda em /app; o catálogo é copiado para /tmp/catalog na
+    # subida (o TechDocs precisa gravar no mkdocs.yml do System) — ver Dockerfile
+    - type: file
+      target: /tmp/catalog/all.yaml
+    - type: file
+      target: ./templates/novo-modulo/template.yaml
+      rules:
+        - allow: [Template]
+  # Descobre catalog-info.yaml nos repos gow-garage-* da org (módulos criados pelo template).
+  # Exige GITHUB_TOKEN; sem ele a tarefa só registra erro no log.
+  providers:
+    github:
+      gowGarage:
+        organization: gow-garage
+        catalogPath: /catalog-info.yaml
+        filters:
+          repository: '^gow-garage-'
+        schedule:
+          frequency: { minutes: 30 }
+          timeout: { minutes: 3 }
+
+kubernetes:
+  serviceLocatorMethod:
+    type: multiTenant
+  clusterLocatorMethods:
+    - type: config
+      clusters:
+        - name: gow-academy
+          url: https://kubernetes.default.svc
+          authProvider: serviceAccount
+          # Sem serviceAccountToken: usa o token do próprio pod (ServiceAccount
+          # gow-garage-backstage, ClusterRole somente leitura).
+          caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          skipMetricsLookup: true
+  # Bancos dos módulos (CloudNativePG) aparecem na aba Kubernetes dos Resources
+  customResources:
+    - group: postgresql.cnpg.io
+      apiVersion: v1
+      plural: clusters
+
+techdocs:
+  publisher:
+    type: local
+    local:
+      # Raiz da imagem é somente leitura; /tmp é emptyDir
+      publishDirectory: /tmp/techdocs

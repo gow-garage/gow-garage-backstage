@@ -1,0 +1,19 @@
+# =============================================================================
+# O Argo CD aplica no namespace "${{ values.modulo }}" TUDO que estiver em resources.
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ${{ values.modulo }}
+
+resources:
+  - ingress.yaml        # PLATAFORMA — não alterar
+  # TODO (grupo): escrevam os manifestos e descomentem (gabarito em exemplos/):
+  # - deployment.yaml
+  # - service.yaml
+
+# Imagem da aplicação. No Deployment usem exatamente:  image: app
+# O GitHub Actions troca o newTag a cada build (GitOps) — NÃO editar à mão.
+images:
+  - name: app
+    newName: ${{ values.imagem }}
+    newTag: latest

@@ -1,0 +1,225 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-portal
+  title: Portal
+  description: Login (emite o JWT RS256 que todos os módulos validam), home e assistente de IA (sidecar Claude Code, em teste).
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-portal
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-portal/tree/main/
+    backstage.io/kubernetes-namespace: portal
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: portal
+  links:
+    - url: https://garage.gowsolucoes.dev/
+      title: Publicado (garage.gowsolucoes.dev)
+      icon: web
+    - url: http://garage.172.17.1.45.nip.io/
+      title: Rede do escritório
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-modulo?var-namespace=portal
+      title: Dashboard no Grafana
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/portal
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: website
+  lifecycle: production
+  owner: group:plataforma
+  system: gow-garage
+  providesApis: [gow-garage-portal-api]
+  dependsOn:
+    - component:gow-garage-ui
+    - resource:gow-garage-portal-db
+    - resource:gow-garage-pecas-db
+    - resource:gow-garage-servicos-db
+    - resource:gow-garage-orcamentos-db
+    - resource:gow-garage-financeiro-db
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-ui
+  title: Lib de UI (gow-garage-ui)
+  description: Web Components (<gow-garage-shell>), api() com JWT e CSS da GOW. npm i github:gow-garage/gow-garage-ui#v1.0.1
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-ui
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-ui/tree/main/
+spec:
+  type: library
+  lifecycle: production
+  owner: group:plataforma
+  system: gow-garage
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-backstage
+  title: Backstage
+  description: Portal do desenvolvedor do Gow Garage (este catálogo).
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-backstage
+    backstage.io/kubernetes-namespace: backstage
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: backstage
+spec:
+  type: website
+  lifecycle: experimental
+  owner: group:plataforma
+  system: gow-garage
+  dependsOn: [resource:gow-garage-backstage-db]
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-pecas
+  title: Peças
+  description: "Estoque de peças, veículos (FIPE) e compatibilidade peça x veículo."
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-pecas
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-pecas/tree/main/
+    backstage.io/kubernetes-namespace: pecas
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: pecas
+  links:
+    - url: https://garage.gowsolucoes.dev/pecas/
+      title: Publicado (garage.gowsolucoes.dev)
+      icon: web
+    - url: http://garage.172.17.1.45.nip.io/pecas/
+      title: Rede do escritório
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-modulo?var-namespace=pecas
+      title: Dashboard no Grafana
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/pecas
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:grupo-1
+  system: gow-garage
+  providesApis: [gow-garage-pecas-api]
+  consumesApis:
+    - gow-garage-portal-api
+  dependsOn:
+    - resource:gow-garage-pecas-db
+    - component:gow-garage-ui
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-servicos
+  title: Serviços
+  description: "Catálogo de mão de obra: categoria, tempo estimado e valor."
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-servicos
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-servicos/tree/main/
+    backstage.io/kubernetes-namespace: servicos
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: servicos
+  links:
+    - url: https://garage.gowsolucoes.dev/servicos/
+      title: Publicado (garage.gowsolucoes.dev)
+      icon: web
+    - url: http://garage.172.17.1.45.nip.io/servicos/
+      title: Rede do escritório
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-modulo?var-namespace=servicos
+      title: Dashboard no Grafana
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/servicos
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:grupo-2
+  system: gow-garage
+  providesApis: [gow-garage-servicos-api]
+  consumesApis:
+    - gow-garage-portal-api
+  dependsOn:
+    - resource:gow-garage-servicos-db
+    - component:gow-garage-ui
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-orcamentos
+  title: Orçamentos e OS
+  description: "Orçamento do cliente com peças e serviços; aprovado vira ordem de serviço."
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-orcamentos
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-orcamentos/tree/main/
+    backstage.io/kubernetes-namespace: orcamentos
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: orcamentos
+  links:
+    - url: https://garage.gowsolucoes.dev/orcamentos/
+      title: Publicado (garage.gowsolucoes.dev)
+      icon: web
+    - url: http://garage.172.17.1.45.nip.io/orcamentos/
+      title: Rede do escritório
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-modulo?var-namespace=orcamentos
+      title: Dashboard no Grafana
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/orcamentos
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:grupo-3
+  system: gow-garage
+  providesApis: [gow-garage-orcamentos-api]
+  consumesApis:
+    - gow-garage-portal-api
+    - gow-garage-pecas-api
+    - gow-garage-servicos-api
+    - gow-garage-financeiro-api
+  dependsOn:
+    - resource:gow-garage-orcamentos-db
+    - component:gow-garage-ui
+    - component:gow-garage-pecas
+    - component:gow-garage-servicos
+    - component:gow-garage-financeiro
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-financeiro
+  title: Financeiro
+  description: "Contas a receber: lançamentos, baixa e resumo do mês."
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-financeiro
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-financeiro/tree/main/
+    backstage.io/kubernetes-namespace: financeiro
+    backstage.io/kubernetes-label-selector: app.kubernetes.io/part-of=gow-garage
+    argocd/app-name: financeiro
+  links:
+    - url: https://garage.gowsolucoes.dev/financeiro/
+      title: Publicado (garage.gowsolucoes.dev)
+      icon: web
+    - url: http://garage.172.17.1.45.nip.io/financeiro/
+      title: Rede do escritório
+      icon: web
+    - url: http://grafana.172.17.1.45.nip.io/d/gow-garage-modulo?var-namespace=financeiro
+      title: Dashboard no Grafana
+      icon: dashboard
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/financeiro
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:grupo-4
+  system: gow-garage
+  providesApis: [gow-garage-financeiro-api]
+  consumesApis:
+    - gow-garage-portal-api
+  dependsOn:
+    - resource:gow-garage-financeiro-db
+    - component:gow-garage-ui
