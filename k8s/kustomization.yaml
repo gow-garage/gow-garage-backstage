@@ -16,4 +16,4 @@ resources:
 images:
   - name: app
     newName: ghcr.io/gow-garage/gow-garage-backstage
-    newTag: c6a3ad95cd79cd34d8af482ec733cf7ac91f9b5b
+    newTag: 95a1c3b1c0548438cbd69dd7424bd00a137cc38f
