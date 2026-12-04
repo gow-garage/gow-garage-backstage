@@ -12,6 +12,10 @@ backend:
   listen: ':7007'
   cors:
     origin: http://backstage.172.17.1.45.nip.io
+  # Acesso só por HTTP na rede interna: a CSP padrão traz upgrade-insecure-requests,
+  # o navegador pede os scripts em HTTPS e a página fica preta (cert inválido).
+  csp:
+    upgrade-insecure-requests: false
   auth:
     externalAccess: []
   database:
