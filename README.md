@@ -93,50 +93,38 @@ python3 scripts/gerar-catalogo.py    # catalog/*.yaml + catalog/docs (cópia dos
   da plataforma tentaria raspar `/metrics` e acusaria alvo fora), Service e Ingress
   `gow-garage-backstage` + Middleware de rede interna.
 
-## O que a PLATAFORMA precisa (não incluído aqui)
-O Backstage é **módulo de plataforma**, como o portal. Pelo `modulos.conf` ele ganharia
-namespace `backstage`, AppProject, ResourceQuota/LimitRange/NetworkPolicy, banco CNPG
-`gow-garage-backstage-db` (Secret `gow-garage-backstage-db-app`) e ConfigMap `plataforma` —
-tudo de que precisa. Mas hoje os scripts tratam todo módulo que não é `portal` como **módulo de
-grupo**. Antes de incluir `backstage` no `modulos.conf`, ajustar:
-1. `lib.sh` → `modulos_grupos()` excluir os módulos de plataforma (ex.: marcar no `modulos.conf`
-   com a descrição terminando em `— plataforma` e filtrar por isso, em vez de `grep -vx portal`).
-2. `criar-modulos.sh` → `usuarios_portal()` pular `backstage` (não criar `grupo5`); com o item 1,
-   `Servicos__Backstage` e a entrada no `assistente-bancos` deixam de ser gerados.
-3. `gerar-repos-grupos.sh` → pular `backstage` (o repo vem daqui, não do template dos grupos).
-4. Aplicar o RBAC cluster-scoped: `kubectl apply -f 2-plataforma/manifests/backstage-rbac.yaml`
-   (ClusterRole `gow-garage-backstage-leitura`: pods, logs, deployments, replicasets, services,
-   ingresses, events, configmaps, jobs, HPAs e `clusters.postgresql.cnpg.io` — **sem Secrets**).
-5. Argo CD: conta `backstage` só leitura e o token dela (no `argocd-values.yaml`):
-   ```yaml
-   configs:
-     cm:
-       accounts.backstage: apiKey
-     rbac:
-       policy.csv: |
-         p, role:backstage-leitura, applications, get, */*, allow
-         p, role:backstage-leitura, projects, get, *, allow
-         g, backstage, role:backstage-leitura
-   ```
-   Token: `argocd account generate-token --account backstage` → arquivo em
-   `2-plataforma/segredos/` → chave `ARGOCD_TOKEN` do Secret `gow-garage-backstage`.
-6. Secret opcional (criado à mão, fora do Git):
-   ```bash
-   kubectl -n backstage create secret generic gow-garage-backstage \
-     --from-file=GITHUB_TOKEN=2-plataforma/segredos/github-token-backstage \
-     --from-file=ARGOCD_TOKEN=2-plataforma/segredos/argocd-token-backstage
-   ```
+## Template "Criar novo módulo" → PR na plataforma
+Passos: `fetch:template` (skeleton → `./modulo`) → `publish:github` (repo `gow-garage-<m>`) →
+`fetch:template` (`plataforma-pr/` → `./plataforma/modulos/<m>.yaml`) →
+`publish:github:pull-request` (repo `gow-garage-plataforma`, branch `modulo-<m>`) → `catalog:register`.
+O **merge** do PR cria namespace, banco e projeto pelo Argo CD (ver `2-plataforma/README.md`).
+Dry-run testado em 2026-12-04 (40 arquivos; o passo de PR exige o token até em dry-run).
+
+## Pré-requisitos da plataforma (já aplicados)
+- Módulo de plataforma em `gow-garage-plataforma/modulos/backstage.yaml` (namespace, banco
+  `gow-garage-backstage-db`, AppProject).
+- RBAC cluster-scoped: `2-plataforma/manifests/backstage-rbac.yaml` (somente leitura, sem Secrets/ConfigMaps).
+- Conta `backstage` (apiKey, só leitura) no Argo CD (`instalar-plataforma.sh`); token em
+  `2-plataforma/segredos/argocd-backstage-token`.
+- Secret `gow-garage-backstage` (fora do Git), chaves `ARGOCD_TOKEN` e `GITHUB_TOKEN`:
+  ```bash
+  kubectl -n backstage create secret generic gow-garage-backstage \
+    --from-file=ARGOCD_TOKEN=2-plataforma/segredos/argocd-backstage-token \
+    --from-file=GITHUB_TOKEN=2-plataforma/segredos/github-backstage-token \
+    --dry-run=client -o yaml | kubectl apply -f -
+  kubectl -n backstage rollout restart deploy/gow-garage-backstage
+  ```
 
 ### Token do GitHub
 **Fine-grained token** com dono **gow-garage** (a org precisa permitir fine-grained tokens),
 acesso a **todos os repositórios** (o template cria repos novos):
 - Repository permissions: **Administration: Read and write** (criar repo), **Contents: Read and
-  write**, **Workflows: Read and write** (o skeleton tem `.github/workflows`), **Metadata: Read**.
+  write**, **Workflows: Read and write** (o skeleton tem `.github/workflows`), **Pull requests:
+  Read and write** (PR no `gow-garage-plataforma`), **Metadata: Read**.
 
 Alternativa (classic): escopos `repo`, `workflow` e `read:org`.
 
 ### Ainda não verificado
-- `publish:github` e `catalog:register` reais (dependem do token).
+- `publish:github`, `publish:github:pull-request` e `catalog:register` reais (dependem do token).
 - Template + descoberta juntos podem registrar o mesmo `catalog-info.yaml` por duas Locations
   (aviso de conflito no log); se incomodar, tirar o passo `catalog:register` e esperar a descoberta.
-- Abas Kubernetes e Argo CD com o cluster de verdade.

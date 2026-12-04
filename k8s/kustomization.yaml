@@ -1,6 +1,6 @@
 # Backstage do Gow Garage — o Argo CD (ApplicationSet) aplica isto no namespace "backstage".
 # Pré-requisitos da PLATAFORMA (não versionados aqui): namespace/AppProject/banco
-# gow-garage-backstage-db (criar-modulos.sh) e RBAC cluster-scoped
+# gow-garage-backstage-db (repo gow-garage-plataforma) e RBAC cluster-scoped
 # (2-plataforma/manifests/backstage-rbac.yaml). Ver README.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
