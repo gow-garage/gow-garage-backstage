@@ -48,7 +48,7 @@ spec:
             - name: HOME
               value: /tmp
             # Endereço canônico (links, CORS, login). Quando o túnel + Cloudflare Access
-            # estiverem no ar: https://garage-backstage.gowsolucoes.dev
+            # estiverem no ar: https://academy-backstage.gowsolucoes.dev
             - name: BACKSTAGE_BASE_URL
               value: http://backstage.172.17.1.45.nip.io
             - name: POSTGRES_HOST

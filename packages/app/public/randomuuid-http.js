@@ -1,7 +1,7 @@
 // crypto.randomUUID só existe em contexto seguro (HTTPS ou localhost). No acesso
 // interno por HTTP (backstage.172.17.1.45.nip.io) o Backstage quebra sem ela.
 // Implementação RFC 4122 v4 sobre crypto.getRandomValues (disponível também em HTTP).
-// Pode sair quando o acesso for só por https://garage-backstage.gowsolucoes.dev.
+// Pode sair quando o acesso for só por https://academy-backstage.gowsolucoes.dev.
 (function () {
   var c = globalThis.crypto;
   if (!c || typeof c.randomUUID === 'function' || typeof c.getRandomValues !== 'function') return;

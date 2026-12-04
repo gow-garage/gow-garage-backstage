@@ -31,7 +31,7 @@ spec:
                 port:
                   number: 80
 ---
-# Público: https://garage-backstage.gowsolucoes.dev (Cloudflare Tunnel -> Traefik).
+# Público: https://academy-backstage.gowsolucoes.dev (Cloudflare Tunnel -> Traefik).
 # Sem ipAllowList: pelo túnel a origem é o pod do cloudflared; quem protege é o Access.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
@@ -40,7 +40,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: garage-backstage.gowsolucoes.dev
+    - host: academy-backstage.gowsolucoes.dev
       http:
         paths:
           - path: /
