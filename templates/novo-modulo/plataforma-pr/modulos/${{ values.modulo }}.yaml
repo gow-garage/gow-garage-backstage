@@ -1,0 +1,7 @@
+# Módulo ${{ values.modulo }} do Gow Garage — criado pelo Backstage (template "Criar novo módulo").
+# Com o merge deste PR o Argo CD cria namespace, cota, rede, banco, ConfigMap e projeto.
+nome: ${{ values.modulo }}
+descricao: ${{ values.nome }} — ${{ values.grupo }}
+# grupo = entra nos endereços Servicos__* e no assistente do portal
+tipo: grupo
+dono: ${{ values.owner }}

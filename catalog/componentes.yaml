@@ -223,3 +223,29 @@ spec:
   dependsOn:
     - resource:gow-garage-financeiro-db
     - component:gow-garage-ui
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gow-garage-plataforma
+  title: Plataforma (módulos)
+  description: >-
+    Recursos de plataforma de cada módulo (namespace, cota, rede, banco PostgreSQL, ConfigMap
+    plataforma e projeto do Argo CD). Módulo novo = PR com modulos/<nome>.yaml (o template
+    "Criar novo módulo" abre); o merge aplica pelo Argo CD.
+  annotations:
+    github.com/project-slug: gow-garage/gow-garage-plataforma
+    backstage.io/source-location: url:https://github.com/gow-garage/gow-garage-plataforma/tree/main/
+    argocd/app-name: plataforma
+  links:
+    - url: https://github.com/gow-garage/gow-garage-plataforma/pulls
+      title: PRs (módulos pedidos)
+      icon: github
+    - url: http://argocd.172.17.1.45.nip.io/applications/argocd/plataforma
+      title: Application no Argo CD
+      icon: cloud
+spec:
+  type: infraestrutura
+  lifecycle: production
+  owner: group:plataforma
+  system: gow-garage

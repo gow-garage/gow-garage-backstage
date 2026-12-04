@@ -6,7 +6,8 @@ metadata:
   description: >-
     Cria o repositório gow-garage-<modulo> na org gow-garage a partir do template dos grupos
     (API .NET com login JWT, logs e métricas no padrão, front com a lib de UI, workflow de
-    release e manifestos para o Argo CD) e registra o módulo no catálogo.
+    release e manifestos para o Argo CD), abre o PR no repo de plataforma (namespace, banco,
+    projeto do Argo CD) e registra o módulo no catálogo.
   tags: [gow-garage, dotnet, gitops]
 spec:
   owner: group:plataforma
@@ -48,6 +49,7 @@ spec:
       action: fetch:template
       input:
         url: ./skeleton
+        targetPath: ./modulo
         values:
           modulo: ${{ parameters.modulo }}
           nome: ${{ parameters.nome }}
@@ -68,9 +70,43 @@ spec:
       input:
         repoUrl: github.com?owner=gow-garage&repo=gow-garage-${{ parameters.modulo }}
         description: Gow Garage — ${{ parameters.nome }} (${{ parameters.grupo }}) · Gow Academy
+        sourcePath: ./modulo
         repoVisibility: public
         defaultBranch: main
         gitCommitMessage: 'Gow Garage: estrutura inicial do módulo ${{ parameters.modulo }}'
+        gitAuthorName: Backstage Gow Garage
+        gitAuthorEmail: backstage@gow-garage.invalid
+
+    - id: plataforma-arquivo
+      name: Preparar o módulo na plataforma
+      action: fetch:template
+      input:
+        url: ./plataforma-pr
+        targetPath: ./plataforma
+        values:
+          modulo: ${{ parameters.modulo }}
+          nome: ${{ parameters.nome }}
+          grupo: ${{ parameters.grupo }}
+          owner: ${{ parameters.owner }}
+
+    - id: plataforma-pr
+      name: Abrir PR no repo de plataforma
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=gow-garage&repo=gow-garage-plataforma
+        branchName: modulo-${{ parameters.modulo }}
+        title: 'Novo módulo: ${{ parameters.modulo }} (${{ parameters.nome }})'
+        description: |
+          Criado pelo Backstage (template **Criar novo módulo Gow Garage**).
+
+          - Repo do módulo: ${{ steps['publish'].output.remoteUrl }}
+          - Grupo dono: `${{ parameters.owner }}`
+
+          Com o **merge**, o Argo CD (Application `plataforma`) cria o namespace `${{ parameters.modulo }}`,
+          cota, regras de rede, o banco `gow-garage-${{ parameters.modulo }}-db`, o ConfigMap `plataforma`
+          e o projeto `${{ parameters.modulo }}`. Depois o ApplicationSet sobe a aplicação do repo.
+        sourcePath: ./plataforma
+        commitMessage: 'Novo módulo: ${{ parameters.modulo }}'
         gitAuthorName: Backstage Gow Garage
         gitAuthorEmail: backstage@gow-garage.invalid
 
@@ -85,13 +121,16 @@ spec:
     links:
       - title: Repositório
         url: ${{ steps['publish'].output.remoteUrl }}
+      - title: PR na plataforma (aprovar para subir)
+        url: ${{ steps['plataforma-pr'].output.remoteUrl }}
       - title: Abrir no catálogo
         icon: catalog
         entityRef: ${{ steps['register'].output.entityRef }}
     text:
-      - title: Próximo passo (plataforma)
+      - title: Próximo passo
         content: |
-          O repositório foi criado, mas o **Argo CD só sobe o módulo depois que a plataforma
-          criar o namespace, o banco e o projeto** dele. Peça para a plataforma incluir
-          `${{ parameters.modulo }}` em `2-plataforma/modulos.conf` e rodar `./criar-modulos.sh`.
-          O ApplicationSet encontra o repo em até 15 minutos.
+          1. **Merge do PR na plataforma** (link acima): o Argo CD cria namespace, banco e projeto
+             do `${{ parameters.modulo }}` em menos de 1 minuto.
+          2. O ApplicationSet encontra o repo em até 15 minutos e o Argo CD sobe o módulo.
+          3. No repo: mover `exemplos/deployment.yaml` e `exemplos/service.yaml` para `k8s/`
+             (o primeiro deploy sobe só o Ingress, de propósito).
