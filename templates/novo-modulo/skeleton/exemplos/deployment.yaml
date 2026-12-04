@@ -26,7 +26,13 @@ spec:
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
-          whenUnsatisfiable: ScheduleAnyway
+          # Obrigatório (não "preferência"): com ScheduleAnyway as 2 réplicas chegaram a
+          # ficar no mesmo worker. Honor = só conta nós que aceitam o pod (fora o control
+          # plane e o worker que caiu, que ficam com taint).
+          whenUnsatisfiable: DoNotSchedule
+          nodeTaintsPolicy: Honor
+          # Conta só os pods da MESMA versão (no rolling update os antigos não entram na conta)
+          matchLabelKeys: [pod-template-hash]
           labelSelector:
             matchLabels:
               app.kubernetes.io/name: api
