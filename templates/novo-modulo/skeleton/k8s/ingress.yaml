@@ -35,8 +35,10 @@ kind: Ingress
 metadata:
   name: gow-garage-${{ values.modulo }}-api
   annotations:
+    # portal-em-desenvolvimento: sem pod pronto (502/503/504) mostra a página "em desenvolvimento"
+    # do portal em vez de um erro em texto puro.
     # <namespace>-<nome>@kubernetescrd  (namespace = ${{ values.modulo }})
-    traefik.ingress.kubernetes.io/router.middlewares: ${{ values.modulo }}-barra-final@kubernetescrd,${{ values.modulo }}-remove-prefixo@kubernetescrd
+    traefik.ingress.kubernetes.io/router.middlewares: portal-em-desenvolvimento@kubernetescrd,${{ values.modulo }}-barra-final@kubernetescrd,${{ values.modulo }}-remove-prefixo@kubernetescrd
 spec:
   ingressClassName: traefik
   rules:
