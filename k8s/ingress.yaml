@@ -1,4 +1,5 @@
-# Backstage SÓ pela rede interna (como Argo CD e Grafana): fora do túnel da Cloudflare.
+# Backstage: rede interna (nip.io, ipAllowList) e público em HTTPS pelo túnel da
+# Cloudflare, atrás do Cloudflare Access (o login aqui é convidado, sem senha).
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
@@ -20,6 +21,26 @@ spec:
   ingressClassName: traefik
   rules:
     - host: backstage.172.17.1.45.nip.io
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gow-garage-backstage
+                port:
+                  number: 80
+---
+# Público: https://garage-backstage.gowsolucoes.dev (Cloudflare Tunnel -> Traefik).
+# Sem ipAllowList: pelo túnel a origem é o pod do cloudflared; quem protege é o Access.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: gow-garage-backstage-publico
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: garage-backstage.gowsolucoes.dev
       http:
         paths:
           - path: /

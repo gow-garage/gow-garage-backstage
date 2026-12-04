@@ -47,6 +47,10 @@ spec:
           env:
             - name: HOME
               value: /tmp
+            # Endereço canônico (links, CORS, login). Quando o túnel + Cloudflare Access
+            # estiverem no ar: https://garage-backstage.gowsolucoes.dev
+            - name: BACKSTAGE_BASE_URL
+              value: http://backstage.172.17.1.45.nip.io
             - name: POSTGRES_HOST
               valueFrom: { secretKeyRef: { name: gow-garage-backstage-db-app, key: host } }
             - name: POSTGRES_PORT

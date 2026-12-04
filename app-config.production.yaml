@@ -3,15 +3,16 @@
 #   POSTGRES_HOST/PORT/USER/PASSWORD  <- Secret gow-garage-backstage-db-app (CloudNativePG)
 #   GITHUB_TOKEN                      <- Secret gow-garage-backstage (opcional no MVP)
 #   ARGOCD_TOKEN                      <- Secret gow-garage-backstage (opcional)
+#   BACKSTAGE_BASE_URL                <- k8s/deployment.yaml (endereço canônico)
 # =============================================================================
 app:
-  baseUrl: http://backstage.172.17.1.45.nip.io
+  baseUrl: ${BACKSTAGE_BASE_URL}
 
 backend:
-  baseUrl: http://backstage.172.17.1.45.nip.io
+  baseUrl: ${BACKSTAGE_BASE_URL}
   listen: ':7007'
   cors:
-    origin: http://backstage.172.17.1.45.nip.io
+    origin: ${BACKSTAGE_BASE_URL}
   # Acesso só por HTTP na rede interna: a CSP padrão traz upgrade-insecure-requests,
   # o navegador pede os scripts em HTTPS e a página fica preta (cert inválido).
   csp:
